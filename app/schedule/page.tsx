@@ -1,23 +1,9 @@
-/**
- * Schedule Page
- *
- * Main page for the appointment scheduler.
- * This is where candidates will implement the calendar views.
- *
- * TODO for candidates:
- * 1. Import and use the ScheduleView component
- * 2. Set up state for selected doctor and date
- * 3. Handle view switching (day/week)
- */
-
 'use client';
 
 import { useState } from 'react';
 import { MOCK_DOCTORS } from '@/data/mockData';
 import type { CalendarView } from '@/types';
-
-// TODO: Import your components here
-// import { ScheduleView } from '@/components/ScheduleView';
+import { ScheduleView } from '@/components/ScheduleView';
 
 export default function SchedulePage() {
   const [selectedDoctorId, setSelectedDoctorId] = useState<string>(MOCK_DOCTORS[0].id);
@@ -25,47 +11,42 @@ export default function SchedulePage() {
   const [view, setView] = useState<CalendarView>('day');
 
   return (
-    <main className="min-h-screen bg-gray-50 p-8">
-      <div className="max-w-7xl mx-auto">
-        <header className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Appointment Schedule
-          </h1>
-          <p className="text-gray-600">
-            View and manage doctor appointments
-          </p>
-        </header>
+    <main className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-indigo-50 p-10">
+      <div className="max-w-7xl mx-auto space-y-10">
+        {/* Header */}
+        <header className="text-center my-10">
+  <h1 className="text-4xl md:text-5xl font-extrabold text-indigo-700 mb-3 tracking-tight drop-shadow-sm">
+    Appointment Schedule
+  </h1>
+  <p className="text-gray-600 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
+    View, manage, and track doctor appointments with ease.
+  </p>
+</header>
 
-        {/* TODO: Replace this placeholder with your ScheduleView component */}
-        <div className="bg-white rounded-lg shadow-lg p-8">
-          <div className="text-center text-gray-500 py-12">
-            <p className="text-lg mb-4">
-              Schedule View Component Goes Here
-            </p>
-            <p className="text-sm">
-              Implement the ScheduleView component to display the calendar
-            </p>
 
-            <div className="mt-8 text-left max-w-md mx-auto space-y-2">
-              <p className="font-semibold text-gray-700">Current State:</p>
-              <p className="text-sm">Doctor: {selectedDoctorId}</p>
-              <p className="text-sm">Date: {selectedDate.toLocaleDateString()}</p>
-              <p className="text-sm">View: {view}</p>
-            </div>
-          </div>
+        {/* Schedule View */}
+        <div className="schedule-container">
+          <ScheduleView
+            selectedDoctorId={selectedDoctorId}
+            selectedDate={selectedDate}
+            view={view}
+            onDoctorChange={setSelectedDoctorId}
+            onDateChange={setSelectedDate}
+            onViewChange={setView}
+          />
         </div>
 
-        {/* TODO: Uncomment and use when ScheduleView is implemented */}
-        {/*
-        <ScheduleView
-          selectedDoctorId={selectedDoctorId}
-          selectedDate={selectedDate}
-          view={view}
-          onDoctorChange={setSelectedDoctorId}
-          onDateChange={setSelectedDate}
-          onViewChange={setView}
-        />
-        */}
+        {/* Footer */}
+        <footer className="mt-12 w-full text-center py-6 bg-gradient-to-r from-pink-200 via-white to-green-200 rounded-t-2xl shadow-inner">
+  <p className="text-gray-700 text-sm md:text-base font-medium tracking-wide">
+    © 2025{" "}
+    <span className="font-bold text-indigo-600 hover:text-pink-600 transition-colors duration-300">
+      HealthConnect
+    </span>{" "}
+    — All rights reserved.
+  </p>
+</footer>
+
       </div>
     </main>
   );

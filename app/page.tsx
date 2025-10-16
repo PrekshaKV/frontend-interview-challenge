@@ -1,42 +1,51 @@
-/**
- * Home Page
- *
- * This is the landing page. Navigate users to the schedule page.
- */
-
-import Link from 'next/link';
+import Link from "next/link";
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center p-8 bg-gray-50">
-      <div className="max-w-2xl w-full bg-white rounded-lg shadow-lg p-8">
-        <h1 className="text-4xl font-bold text-gray-900 mb-4">
+    <main className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-pink-100 via-white to-green-100 p-6">
+      
+      {/* Central Card */}
+      <div className="max-w-3xl w-full bg-white rounded-3xl shadow-2xl p-12 border border-pink-200 transform transition-all duration-500 hover:scale-105">
+        
+        {/* Header */}
+        <h1 className="text-6xl font-extrabold text-center mb-6 text-green-700 tracking-tight drop-shadow-md">
           Hospital Appointment Scheduler
         </h1>
 
-        <p className="text-gray-600 mb-6">
-          Welcome to the appointment scheduling system. View and manage doctor schedules
-          for our hospital.
+        {/* Subtitle */}
+        <p className="text-center text-gray-700 mb-10 text-lg md:text-xl leading-relaxed">
+          Welcome to our advanced appointment scheduling system. Effortlessly manage doctor schedules,
+          appointments, and patient flow with ease and efficiency.
         </p>
 
-        <div className="space-y-4">
+        {/* CTA Button */}
+        <div className="flex justify-center mb-12">
           <Link
             href="/schedule"
-            className="block w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg text-center transition-colors"
+            className="bg-pink-500 hover:bg-pink-600 text-white font-semibold py-4 px-10 rounded-full shadow-lg transition-transform duration-300 hover:scale-105 hover:shadow-xl"
           >
             Go to Schedule
           </Link>
-
-          <div className="border-t border-gray-200 pt-4">
-            <h2 className="text-sm font-semibold text-gray-700 mb-2">Available Doctors:</h2>
-            <ul className="text-sm text-gray-600 space-y-1">
-              <li>• Dr. Sarah Chen - Cardiology</li>
-              <li>• Dr. Michael Rodriguez - Pediatrics</li>
-              <li>• Dr. Emily Johnson - General Practice</li>
-            </ul>
-          </div>
         </div>
+
+        {/* Doctors Section */}
+        <div className="bg-green-50 border border-green-200 rounded-2xl p-8 shadow-inner">
+          <h2 className="text-2xl font-semibold text-green-700 mb-4 text-center">
+            Available Doctors
+          </h2>
+          <ul className="text-gray-700 text-center space-y-3 text-lg md:text-base">
+            <li>• Dr. Sarah Chen – Cardiology</li>
+            <li>• Dr. Michael Rodriguez – Pediatrics</li>
+            <li>• Dr. Emily Johnson – General Practice</li>
+          </ul>
+        </div>
+
       </div>
+
+      {/* Footer */}
+      <footer className="mt-12 text-sm text-gray-500 text-center">
+        © 2025 <span className="font-semibold text-green-700">HealthConnect</span> — All rights reserved.
+      </footer>
     </main>
   );
 }

@@ -1,152 +1,105 @@
-/**
- * DayView Component
- *
- * Displays appointments for a single day in a timeline format.
- *
- * TODO for candidates:
- * 1. Generate time slots (8 AM - 6 PM, 30-minute intervals)
- * 2. Position appointments in their correct time slots
- * 3. Handle appointments that span multiple slots
- * 4. Display appointment details (patient, type, duration)
- * 5. Color-code appointments by type
- * 6. Handle overlapping appointments gracefully
- */
-
 'use client';
 
-import type { Appointment, Doctor, TimeSlot } from '@/types';
+import React from 'react';
+import type { PopulatedAppointment, Doctor } from '@/types';
+import { format, differenceInMinutes } from 'date-fns';
 
 interface DayViewProps {
-  appointments: Appointment[];
-  doctor: Doctor | undefined;
+  appointments: PopulatedAppointment[];
+  doctor?: Doctor;
   date: Date;
 }
 
-/**
- * DayView Component
- *
- * Renders a daily timeline view with appointments.
- *
- * TODO: Implement this component
- *
- * Architecture suggestions:
- * 1. Create a helper function to generate time slots
- * 2. Create a TimeSlotRow component for each time slot
- * 3. Create an AppointmentCard component for each appointment
- * 4. Calculate appointment positioning based on start/end times
- *
- * Consider:
- * - How to handle appointments that span multiple 30-min slots?
- * - How to show overlapping appointments?
- * - How to make the timeline scrollable if needed?
- * - How to highlight the current time?
- */
-export function DayView({ appointments, doctor, date }: DayViewProps) {
-  /**
-   * TODO: Generate time slots
-   *
-   * Create an array of TimeSlot objects from 8 AM to 6 PM
-   * with 30-minute intervals
-   *
-   * Hint: You can use a loop or date-fns utilities
-   */
-  function generateTimeSlots(): TimeSlot[] {
-    // TODO: Implement time slot generation
-    // Example structure:
-    // return [
-    //   { start: new Date(...8:00), end: new Date(...8:30), label: '8:00 AM' },
-    //   { start: new Date(...8:30), end: new Date(...9:00), label: '8:30 AM' },
-    //   ...
-    // ];
-    return [];
-  }
+export const DayView: React.FC<DayViewProps> = ({ appointments, doctor, date }) => {
+  const times = Array.from({ length: 20 }, (_, i) => 8 * 60 + i * 30); // 8:00–18:00
 
-  /**
-   * TODO: Find appointments for a specific time slot
-   *
-   * Given a time slot, find all appointments that overlap with it
-   */
-  function getAppointmentsForSlot(slot: TimeSlot): Appointment[] {
-    // TODO: Implement appointment filtering
-    // Check if appointment.startTime or appointment.endTime falls within the slot
-    return [];
-  }
+  const formatTime = (minutes: number) => {
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    const time = new Date();
+    time.setHours(h, m, 0, 0);
+    return format(time, 'h:mm a'); // 12-hour with AM/PM
+  };
 
-  const timeSlots = generateTimeSlots();
+  const dateAppointments = appointments.filter(
+    (a) => new Date(a.startTime).toDateString() === date.toDateString()
+  );
+
+  const getAppointmentsForSlot = (slot: number) => {
+    return dateAppointments.filter((appt) => {
+      const start = new Date(appt.startTime);
+      const startMins = start.getHours() * 60 + start.getMinutes();
+      return startMins === slot;
+    });
+  };
+
+  const doctorDisplayName = doctor
+    ? doctor.name.trim().startsWith('Dr.')
+      ? `${doctor.name.trim()} – ${doctor.specialty}`
+      : `Dr. ${doctor.name.trim()} – ${doctor.specialty}`
+    : 'Select a Doctor';
 
   return (
-    <div className="day-view">
-      {/* Day header */}
-      <div className="mb-4">
-        <h3 className="text-lg font-semibold text-gray-900">
-          {/* TODO: Format date nicely (e.g., "Monday, October 15, 2024") */}
-          {date.toDateString()}
-        </h3>
-        {doctor && (
-          <p className="text-sm text-gray-600">
-            Dr. {doctor.name} - {doctor.specialty}
-          </p>
-        )}
+    <div className="border border-pink-200 rounded-2xl shadow-xl p-6 bg-gradient-to-br from-pink-50 via-white to-green-50">
+      {/* Header */}
+      <div className="mb-6">
+        <h3 className="text-xl font-bold text-pink-700">{doctorDisplayName}</h3>
+        <p className="text-sm text-green-700">{format(date, 'EEEE, MMMM d, yyyy')}</p>
       </div>
 
-      {/* Timeline grid */}
-      <div className="border border-gray-200 rounded-lg overflow-hidden">
-        {/* TODO: Implement the timeline */}
-        <div className="text-center text-gray-500 py-12">
-          <p>Day View Timeline Goes Here</p>
-          <p className="text-sm mt-2">
-            Implement time slots (8 AM - 6 PM) and position appointments
-          </p>
+      {/* Time Grid */}
+      <div className="divide-y divide-gray-200">
+        {times.map((t) => {
+          const slotTime = formatTime(t);
+          const slotAppointments = getAppointmentsForSlot(t);
 
-          {/* Placeholder to show appointments exist */}
-          {appointments.length > 0 && (
-            <div className="mt-4">
-              <p className="text-sm font-medium">
-                {appointments.length} appointment(s) for this day
-              </p>
-            </div>
-          )}
-        </div>
+          return (
+            <div key={t} className="flex items-start py-3 hover:bg-pink-50 transition">
+              {/* Time Column */}
+              <div className="w-24 text-sm text-gray-500 font-medium">{slotTime}</div>
 
-        {/* TODO: Replace above with actual timeline implementation */}
-        {/* Example structure:
-        <div className="divide-y divide-gray-100">
-          {timeSlots.map((slot, index) => (
-            <div key={index} className="flex">
-              <div className="w-24 p-2 text-sm text-gray-600">
-                {slot.label}
-              </div>
-              <div className="flex-1 p-2 min-h-[60px] relative">
-                {getAppointmentsForSlot(slot).map(appointment => (
-                  <AppointmentCard key={appointment.id} appointment={appointment} />
-                ))}
+              {/* Appointment Column */}
+              <div className="flex-1">
+                {slotAppointments.length > 0 ? (
+                  slotAppointments.map((a) => {
+                    const start = new Date(a.startTime);
+                    const end = new Date(a.endTime);
+                    const duration = differenceInMinutes(end, start);
+                    const durationText =
+                      duration <= 30 ? '30 min' : duration < 60 ? `${duration} min` : `${Math.round(duration / 60)} hr`;
+
+                    const colorClass =
+                      a.type === 'checkup'
+                        ? 'bg-pink-200 border-pink-500 text-pink-800'
+                        : a.type === 'consultation'
+                        ? 'bg-green-200 border-green-500 text-green-800'
+                        :  a.type === 'follow-up'
+                        ? 'bg-lime-200 border-lime-500 text-lime-800'
+                        : a.type === 'procedure'
+                        ? 'bg-rose-200 border-rose-500 text-rose-800'
+                        : 'bg-gray-100 border-gray-400 text-gray-700';
+
+                    return (
+                      <div
+                        key={a.id}
+                        className={`border ${colorClass} rounded-lg px-3 py-2 mb-2 shadow-sm`}
+                      >
+                        <div className="font-semibold text-sm">{a.patient?.name || 'Patient'}</div>
+                        <div className="text-xs capitalize">
+                          {a.type} • {format(start, 'h:mm a')} – {format(end, 'h:mm a')}
+                        </div>
+                        <div className="text-[11px] text-gray-600">{durationText}</div>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <div className="h-6" /> // empty slot spacing
+                )}
               </div>
             </div>
-          ))}
-        </div>
-        */}
+          );
+        })}
       </div>
-
-      {/* Empty state */}
-      {appointments.length === 0 && (
-        <div className="mt-4 text-center text-gray-500 text-sm">
-          No appointments scheduled for this day
-        </div>
-      )}
     </div>
   );
-}
-
-/**
- * TODO: Create an AppointmentCard component
- *
- * This should be a small, reusable component that displays
- * a single appointment with appropriate styling.
- *
- * Consider:
- * - Show patient name
- * - Show appointment type
- * - Show duration
- * - Color-code by appointment type (use APPOINTMENT_TYPE_CONFIG from types)
- * - Make it visually clear when appointments span multiple slots
- */
+};

@@ -1,49 +1,23 @@
-/**
- * ScheduleView Component
- *
- * Main component that orchestrates the schedule display.
- * This component should compose smaller components together.
- *
- * TODO for candidates:
- * 1. Create the component structure (header, controls, calendar)
- * 2. Compose DoctorSelector, DayView, WeekView together
- * 3. Handle view switching (day vs week)
- * 4. Manage state or use the useAppointments hook
- * 5. Think about component composition and reusability
- */
-
 'use client';
 
-import { useState } from 'react';
-import type { CalendarView } from '@/types';
-
-// TODO: Import your components
-// import { DoctorSelector } from './DoctorSelector';
-// import { DayView } from './DayView';
-// import { WeekView } from './WeekView';
+import { useMemo } from 'react';
+import { addDays, startOfWeek } from 'date-fns';
+import type { CalendarView, PopulatedAppointment, Doctor } from '@/types';
+import { DoctorSelector } from './DoctorSelector';
+import { DayView } from './DayView';
+import { WeekView } from './WeekView';
+import { appointmentService } from '@/services/appointmentService';
+import { MOCK_APPOINTMENTS, MOCK_DOCTORS } from '@/data/mockData';
 
 interface ScheduleViewProps {
   selectedDoctorId: string;
   selectedDate: Date;
   view: CalendarView;
-  onDoctorChange: (doctorId: string) => void;
+  onDoctorChange: (id: string) => void;
   onDateChange: (date: Date) => void;
   onViewChange: (view: CalendarView) => void;
 }
 
-/**
- * ScheduleView Component
- *
- * This is the main container component for the schedule interface.
- *
- * TODO: Implement this component
- *
- * Consider:
- * - How to structure the layout (header, controls, calendar)
- * - How to compose smaller components
- * - How to pass data down to child components
- * - How to handle user interactions (view switching, date changes)
- */
 export function ScheduleView({
   selectedDoctorId,
   selectedDate,
@@ -52,76 +26,100 @@ export function ScheduleView({
   onDateChange,
   onViewChange,
 }: ScheduleViewProps) {
-  // TODO: Use the useAppointments hook to fetch data
-  // const { appointments, doctor, loading, error } = useAppointments({
-  //   doctorId: selectedDoctorId,
-  //   date: selectedDate,
-  // });
+  // lookup doctor for header
+  const doctor: Doctor | undefined = useMemo(
+    () => appointmentService.getDoctorById(selectedDoctorId) ?? MOCK_DOCTORS.find(d => d.id === selectedDoctorId),
+    [selectedDoctorId]
+  );
+
+  // derive week start
+  const weekStartDate = useMemo(() => startOfWeek(selectedDate, { weekStartsOn: 1 }), [selectedDate]);
+
+  /**
+   * Build populated appointments for the selected doctor.
+   * We convert the raw appointments to PopulatedAppointment objects using the service helper.
+   * Then filter by doctorId and (optionally) by date range if needed.
+   */
+  const populatedAppointments: PopulatedAppointment[] = useMemo(() => {
+    // get all appointments for the doctor (from mock or service)
+    const rawForDoctor = MOCK_APPOINTMENTS.filter(a => a.doctorId === selectedDoctorId);
+
+    // map to populated; filter out any nulls
+    const populated = rawForDoctor
+      .map(a => appointmentService.getPopulatedAppointment(a))
+      .filter((p): p is PopulatedAppointment => p !== null);
+
+    // return sorted by start time (service may already do this)
+    return appointmentService.sortAppointmentsByTime
+      ? appointmentService.sortAppointmentsByTime(populated as any) as PopulatedAppointment[]
+      : populated;
+  }, [selectedDoctorId]);
+
+  // For week view we can also compute week-specific list if desired (but DayView/WeekView both accept the same list and will filter by slot/date)
+  // If you prefer to pass only week-day appointments to WeekView, uncomment below:
+  // const weekAppointments = useMemo(() => {
+  //   const start = weekStartDate.getTime();
+  //   const end = addDays(weekStartDate, 6).getTime();
+  //   return populatedAppointments.filter(a => {
+  //     const s = new Date(a.startTime).getTime();
+  //     return s >= start && s <= end + 24*60*60*1000;
+  //   });
+  // }, [populatedAppointments, weekStartDate]);
 
   return (
-    <div className="bg-white rounded-lg shadow-lg">
-      {/* TODO: Implement the component structure */}
+    <div className="space-y-6">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-gray-200 pb-4">
+       <div>
+  {doctor ? (
+    <div>
+      <h1 className="text-2xl font-bold text-indigo-700 mb-2">
+        Appointments Scheduled
+      </h1>
+      <h2 className="text-xl font-semibold text-gray-900">
+        {doctor.name} — {doctor.specialty}
+      </h2>
+    </div>
+  ) : (
+    <h2 className="text-xl font-semibold text-gray-500">Select a Doctor</h2>
+  )}
+</div>
 
-      {/* Header with doctor info and controls */}
-      <div className="border-b border-gray-200 p-6">
-        <div className="flex justify-between items-center">
-          <div>
-            <h2 className="text-2xl font-bold text-gray-900">Doctor Schedule</h2>
-            <p className="text-sm text-gray-600 mt-1">
-              TODO: Display doctor name and specialty
-            </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <DoctorSelector selectedDoctorId={selectedDoctorId} onDoctorChange={onDoctorChange} />
+
+          <div className="flex items-center gap-2">
+            <label className="text-sm text-gray-600">Date:</label>
+            <input
+              type="date"
+              value={selectedDate.toISOString().split('T')[0]}
+              onChange={(e) => onDateChange(new Date(e.target.value))}
+              className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500"
+            />
           </div>
 
-          <div className="flex gap-4">
-            {/* TODO: Add DoctorSelector component */}
-            <div className="text-sm text-gray-500">Doctor Selector</div>
-
-            {/* TODO: Add date picker */}
-            <div className="text-sm text-gray-500">Date Picker</div>
-
-            {/* TODO: Add view toggle buttons (Day/Week) */}
-            <div className="flex gap-2">
-              <button
-                className="px-4 py-2 text-sm bg-blue-600 text-white rounded"
-                onClick={() => onViewChange('day')}
-              >
-                Day
-              </button>
-              <button
-                className="px-4 py-2 text-sm bg-gray-200 text-gray-700 rounded"
-                onClick={() => onViewChange('week')}
-              >
-                Week
-              </button>
-            </div>
+          <div className="flex gap-2">
+            <button
+              className={`px-4 py-2 text-sm rounded ${view === 'day' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700'}`}
+              onClick={() => onViewChange('day')}
+            >
+              Day
+            </button>
+            <button
+              className={`px-4 py-2 text-sm rounded ${view === 'week' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700'}`}
+              onClick={() => onViewChange('week')}
+            >
+              Week
+            </button>
           </div>
         </div>
       </div>
 
-      {/* Calendar View */}
-      <div className="p-6">
-        {/* TODO: Conditionally render DayView or WeekView based on view prop */}
-        <div className="text-center text-gray-500 py-12">
-          <p>Calendar View Goes Here</p>
-          <p className="text-sm mt-2">
-            Implement DayView and WeekView components and render based on selected view
-          </p>
-        </div>
-
-        {/* TODO: Uncomment when components are ready */}
-        {/* {view === 'day' ? (
-          <DayView
-            appointments={appointments}
-            doctor={doctor}
-            date={selectedDate}
-          />
+      <div className="min-h-[400px]">
+        {view === 'day' ? (
+          <DayView appointments={populatedAppointments} doctor={doctor} date={selectedDate} />
         ) : (
-          <WeekView
-            appointments={appointments}
-            doctor={doctor}
-            weekStartDate={getWeekStart(selectedDate)}
-          />
-        )} */}
+          <WeekView appointments={populatedAppointments} doctor={doctor} weekStartDate={weekStartDate} />
+        )}
       </div>
     </div>
   );
